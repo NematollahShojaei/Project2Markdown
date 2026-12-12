@@ -13,7 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-000000?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://golang.org/)
 [![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-16A34A?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.0.1-FF007F?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-2.0.2-FF007F?style=for-the-badge)](#)
 
 <br/>
 

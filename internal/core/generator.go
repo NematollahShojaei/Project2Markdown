@@ -68,7 +68,7 @@ func GenerateProject(
 		fallback, err := utils.GetDefaultWorkspace()
 		if err == nil {
 			finalOutputDir = fallback
-			fmt.Printf("Notice: Target directory is read-only. Redirecting output to %s\n", finalOutputDir)
+			emitWarning("Notice: Target directory is read-only. Redirecting output to %s", finalOutputDir)
 		}
 	}
 
@@ -177,7 +177,7 @@ func GenerateProject(
 			// Zero-Bug Policy: Recover from any unexpected panics in workers to prevent app crashes and deadlocks
 			defer func() {
 				if r := recover(); r != nil {
-					fmt.Printf("Worker panic recovered: %v\n", r)
+					emitWarning("Worker panic recovered: %v", r)
 				}
 				wg.Done()
 			}()

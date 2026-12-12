@@ -7,7 +7,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 
 	"github.com/nematollahshojaei/project2markdown/v2/internal/cli"
 	"github.com/nematollahshojaei/project2markdown/v2/internal/core"
@@ -17,6 +19,29 @@ import (
 )
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
+	restoreTerminal := cli.Init()
+	defer restoreTerminal()
+
+	sigCh := make(chan os.Signal, 1)
+	done := make(chan struct{})
+	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+	defer func() {
+		signal.Stop(sigCh)
+		close(done)
+	}()
+	go func() {
+		select {
+		case <-sigCh:
+			restoreTerminal()
+			os.Exit(130)
+		case <-done:
+		}
+	}()
+
 	// Override default flag usage with our Enterprise Help Menu
 	flag.Usage = cli.CustomHelp
 
@@ -38,7 +63,13 @@ func main() {
 	// Route 1: Reverse Generation Engine (CLI)
 	if *restoreFlag != "" {
 		spinner := cli.NewSpinner()
-		fmt.Printf("%sProject2Markdown: Initiating Reverse Generation from [%s]%s\n", cli.ColorCyan, *restoreFlag, cli.ColorReset)
+		fmt.Println(cli.Default.Cyan(fmt.Sprintf("Project2Markdown: Initiating Reverse Generation from [%s]", *restoreFlag)))
+
+		core.SetWarningHandler(func(msg string) {
+			spinner.LogLine("%s", cli.Default.Yellow(msg))
+		})
+		defer core.SetWarningHandler(nil)
+
 		spinner.Start("Restoring Project")
 
 		onProgress := func(filesProcessed, currentTokens int, currentPath string) {
@@ -50,11 +81,11 @@ func main() {
 		spinner.Stop()
 
 		if err != nil {
-			fmt.Printf("\n%sFatal Error: %v%s\n", cli.ColorRed, err, cli.ColorReset)
-		} else {
-			cli.PrintSummaryBox("SUCCESS! Project Restored", *restoreFlag, 0, 0)
+			fmt.Fprintf(os.Stderr, "\n%s\n", cli.Stderr.Red(fmt.Sprintf("Fatal Error: %v", err)))
+			return 1
 		}
-		return
+		cli.PrintSummaryBox("SUCCESS! Project Restored", *restoreFlag, 0, 0)
+		return 0
 	}
 
 	// Route 2: Fast CLI Generation Mode
@@ -71,18 +102,18 @@ func main() {
 				mb := float64(downloaded) / (1024 * 1024)
 				if total > 0 {
 					totalMB := float64(total) / (1024 * 1024)
-					fmt.Printf("\r\033[KDownloading... %.1f MB / %.1f MB", mb, totalMB)
+					cli.Default.PrintInline("Downloading... %.1f MB / %.1f MB", mb, totalMB)
 				} else {
-					fmt.Printf("\r\033[KDownloading... %.1f MB", mb)
+					cli.Default.PrintInline("Downloading... %.1f MB", mb)
 				}
 			}
 
 			extractedPath, tmpDir, err := remote.DownloadAndExtractRepo(*remoteFlag, onDownloadProgress)
-			fmt.Println() // Move to the next line after download finishes
+			cli.Default.FinishInline()
 
 			if err != nil {
-				fmt.Printf("Fatal Error downloading repo: %v\n", err)
-				return
+				fmt.Fprintf(os.Stderr, "%s\n", cli.Stderr.Red(fmt.Sprintf("Fatal Error downloading repo: %v", err)))
+				return 1
 			}
 			targetDir = extractedPath
 			cleanupDir = tmpDir
@@ -102,12 +133,17 @@ func main() {
 		}
 
 		spinner := cli.NewSpinner()
-		fmt.Printf("%sProject2Markdown: Processing folder in %s format%s\n", cli.ColorCyan, strings.ToUpper(*formatFlag), cli.ColorReset)
+		fmt.Println(cli.Default.Cyan(fmt.Sprintf("Project2Markdown: Processing folder in %s format", strings.ToUpper(*formatFlag))))
 
 		// UX Standard: Warn the user explicitly if they bypass the security blacklist
 		if *allowSecretsFlag {
-			fmt.Printf("%s⚠️ WARNING: Sensitive files inclusion is enabled. Ensure you do not leak production secrets to AI.%s\n", cli.ColorYellow, cli.ColorReset)
+			fmt.Println(cli.Default.Yellow(fmt.Sprintf("%s WARNING: Sensitive files inclusion is enabled. Ensure you do not leak production secrets to AI.", cli.Default.Symbols.Warning)))
 		}
+
+		core.SetWarningHandler(func(msg string) {
+			spinner.LogLine("%s", cli.Default.Yellow(msg))
+		})
+		defer core.SetWarningHandler(nil)
 
 		spinner.Start("Generating Context")
 
@@ -116,7 +152,7 @@ func main() {
 		}
 
 		onBlocked := func(path string) {
-			fmt.Printf("\r\033[K%s[FILTERED]%s %s (Sensitive File)\n", cli.ColorYellow, cli.ColorReset, path)
+			spinner.LogLine("%s %s (Sensitive File)", cli.Default.Yellow("[FILTERED]"), path)
 		}
 
 		outputFile, tokens, filtered, err := core.GenerateProject(
@@ -132,16 +168,20 @@ func main() {
 		}
 
 		if err != nil {
-			fmt.Printf("\n%sFatal Error: %v%s\n", cli.ColorRed, err, cli.ColorReset)
-		} else {
-			cli.PrintSummaryBox("SUCCESS! Context Generated", outputFile, tokens, filtered)
+			fmt.Fprintf(os.Stderr, "\n%s\n", cli.Stderr.Red(fmt.Sprintf("Fatal Error: %v", err)))
+			return 1
 		}
-		return
+		cli.PrintSummaryBox("SUCCESS! Context Generated", outputFile, tokens, filtered)
+		return 0
 	}
 
 	// Route 3: Default to Web UI (Double-click friendly)
 	// If no flags are provided, or --ui is explicitly called, launch the UI.
 	_ = uiFlag // Ignored, as UI is now the default fallback
 
+	// server.StartUI exits directly via os.Exit(0) on /api/shutdown or /api/disconnect,
+	// bypassing deferred cleanup; restore the parent console mode beforehand.
+	restoreTerminal()
 	server.StartUI("8989", web.UIHTML)
+	return 0
 }

@@ -103,7 +103,7 @@ func RestoreProject(mdPath, destinationDir string, onProgress func(filesProcesse
 			// filepath.Rel mathematically ensures the target is not outside the destination, even for Root dirs.
 			rel, err := filepath.Rel(destinationDir, absoluteTargetPath)
 			if err != nil || strings.HasPrefix(rel, "..") {
-				fmt.Printf("Security Warning: Skipped malicious path: %s\n", cleanPath)
+				emitWarning("Security Warning: Skipped malicious path: %s", cleanPath)
 				continue
 			}
 
@@ -189,7 +189,7 @@ func restoreFromJSON(jsonPath, destinationDir string, onProgress func(filesProce
 		// Security Pillar: Bulletproof Path Traversal Prevention (LFI/RFI)
 		rel, err := filepath.Rel(destinationDir, absoluteTargetPath)
 		if err != nil || strings.HasPrefix(rel, "..") {
-			fmt.Printf("Security Warning: Skipped malicious path in JSON: %s\n", cleanPath)
+			emitWarning("Security Warning: Skipped malicious path in JSON: %s", cleanPath)
 			continue
 		}
 

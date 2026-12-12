@@ -5,7 +5,6 @@ package core
 
 import (
 	"bufio"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -97,7 +96,7 @@ func (ie *IgnoreEngine) loadPatterns(filePath string) {
 
 	// Zero-Bug Safety: Ensure no I/O errors occurred during scanning
 	if err := scanner.Err(); err != nil {
-		fmt.Printf("Warning: Error reading ignore file [%s]: %v\n", filePath, err)
+		emitWarning("Warning: Error reading ignore file [%s]: %v", filePath, err)
 	}
 }
 
