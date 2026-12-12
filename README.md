@@ -4,7 +4,7 @@
 
 # ⚡ Project2Markdown
 
-### The two-way bridge between your codebase and AI.
+## The two-way bridge between your codebase and AI
 
 **Compress an entire repository into one AI-ready file. Let the AI edit it. Restore it back into real code.**
 
@@ -12,8 +12,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-000000?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://golang.org/)
-[![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-16A34A?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.0.2-FF007F?style=for-the-badge)](#)
+![Zero Dependency](https://img.shields.io/badge/Dependencies-Zero-16A34A?style=for-the-badge)
+[![Version](https://img.shields.io/badge/Version-2.0.2-FF007F?style=for-the-badge)](https://github.com/NematollahShojaei/Project2Markdown/releases)
 
 <br/>
 
@@ -31,7 +31,7 @@ You want an LLM to understand your entire codebase. Today that means manually co
 
 **P2M turns that into one command in, one command out.**
 
-```
+```text
 project/         ──▶  p2m --cli  ──▶  context.md  ──▶  🤖 paste into Claude / GPT / Gemini
    ├─ src/                                                        │
    ├─ config/                                                     ▼
@@ -41,21 +41,25 @@ project/         ──▶  p2m --cli  ──▶  context.md  ──▶  🤖 pa
 <br/>
 
 <a id="quick-start"></a>
+
 ## 🚀 Quick Start
 
 No cloning, no building — run it instantly from anywhere.
 
-**🍎 macOS / Linux**
+### 🍎 macOS / Linux
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nematollahshojaei/project2markdown/main/install.sh | bash
 ```
 
-**🪟 Windows (PowerShell)**
+### 🪟 Windows (PowerShell)
+
 ```powershell
 irm https://raw.githubusercontent.com/nematollahshojaei/project2markdown/main/install.ps1 | iex
 ```
 
-**🐹 Go installed (cross-platform)**
+### 🐹 Go installed (cross-platform)
+
 ```bash
 go run github.com/nematollahshojaei/project2markdown/v2/cmd/p2m@latest --cli
 ```
@@ -65,7 +69,9 @@ go run github.com/nematollahshojaei/project2markdown/v2/cmd/p2m@latest --cli
 <br/>
 
 <a id="gui-mode"></a>
+
 ## 🖥️ GUI Mode
+
 <img align="right" width="360" alt="GUI preview" src="https://github.com/user-attachments/assets/b1ae9e95-c971-4e29-89c2-421d79cd6887" />
 
 Run `p2m` with no flags and a local **Glassmorphism dashboard** opens in your browser automatically. Built for people who'd rather click than type.
@@ -78,6 +84,7 @@ Run `p2m` with no flags and a local **Glassmorphism dashboard** opens in your br
 <br clear="right"/>
 
 <a id="cli-mode"></a>
+
 ## 💻 CLI Mode
 
 For terminal-first developers. Every example below is copy-paste ready.
@@ -90,6 +97,7 @@ For terminal-first developers. Every example below is copy-paste ready.
 ```bash
 p2m --cli
 ```
+
 </details>
 
 <details>
@@ -98,6 +106,7 @@ p2m --cli
 ```bash
 p2m --cli --format=xml --remove-comments --remove-empty-lines
 ```
+
 </details>
 
 <details>
@@ -106,6 +115,7 @@ p2m --cli --format=xml --remove-comments --remove-empty-lines
 ```bash
 p2m --cli --remote=yamadashy/repomix --format=json
 ```
+
 </details>
 
 <details>
@@ -114,6 +124,7 @@ p2m --cli --remote=yamadashy/repomix --format=json
 ```bash
 p2m --cli --include="*.go, src/, config.json"
 ```
+
 </details>
 
 <details>
@@ -122,11 +133,13 @@ p2m --cli --include="*.go, src/, config.json"
 ```bash
 p2m --cli --output="./my_exports" --allow-secrets
 ```
+
 </details>
 
 <br/>
 
 <a id="restore-mode"></a>
+
 ## 🔄 Restore Mode
 
 Got a full project back from an AI as one Markdown/XML/JSON file? Rebuild every file and folder in one shot.
@@ -140,10 +153,11 @@ p2m --restore=my_project_context.xml
 <br/>
 
 <a id="why-p2m"></a>
+
 ## ✨ Why P2M
 
 | | |
-|---|---|
+| --- | --- |
 | ⚡ **Concurrency Engine** | Uses every CPU core via a worker pool — thousands of files processed in milliseconds |
 | 🧠 **Built-in Tokenizer** | Zero-dependency heuristic tokenizer — accurate AI token counts, no heavy ML libs |
 | 🌐 **Remote Fetching** | Point it at any public GitHub URL — no local clone required |
@@ -162,18 +176,21 @@ p2m --restore=my_project_context.xml
 
 <br/>
 
-**1. Clone the repository**
+### 1. Clone the repository
+
 ```bash
 git clone https://github.com/nematollahshojaei/project2markdown.git
 cd project2markdown
 ```
 
-**2. Build the CLI edition**
+### 2. Build the CLI edition
+
 ```bash
 go build -ldflags="-s -w" -o p2m-cli ./cmd/p2m
 ```
 
-**3. Build the GUI edition** *(Windows, hides the console window)*
+### 3. Build the GUI edition (Windows — hides the console window)
+
 ```bash
 go build -ldflags="-s -w -H=windowsgui" -o p2m-gui.exe ./cmd/p2m
 ```

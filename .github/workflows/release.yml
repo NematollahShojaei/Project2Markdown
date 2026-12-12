@@ -51,13 +51,15 @@ jobs:
 
     steps:
       - name: Checkout Source Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go Environment
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           # Automatically read the Go version from your go.mod file
           go-version-file: 'go.mod'
+          # Zero-Dependency project has no go.sum; disable module caching to avoid missing-file warnings
+          cache: false
 
       - name: Compile Binary
         env:
@@ -73,7 +75,7 @@ jobs:
           fi
 
       - name: Upload to GitHub Releases
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ matrix.name }}
           generate_release_notes: true
